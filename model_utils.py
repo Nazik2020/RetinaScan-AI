@@ -1,0 +1,79 @@
+import numpy as np
+import cv2
+from PIL import Image
+import tensorflow as tf
+from tensorflow.keras.applications.efficientnet import preprocess_input
+
+class_labels = {
+    0: "No DR",
+    1: "Mild",
+    2: "Moderate",
+    3: "Severe",
+    4: "Proliferative DR"
+}
+
+recommendations = {
+    0: "No signs of diabetic retinopathy detected in this image. Continue regular annual eye exams and maintain healthy blood sugar control.",
+    1: "Early (mild) signs of diabetic retinopathy detected. This typically doesn't need immediate treatment, but a follow-up eye exam is recommended, along with good blood sugar management.",
+    2: "Moderate diabetic retinopathy detected. Please schedule a consultation with an ophthalmologist for a full evaluation and closer monitoring.",
+    3: "Severe diabetic retinopathy detected. Prompt evaluation by an ophthalmologist is strongly recommended — please don't delay scheduling an appointment.",
+    4: "Advanced (proliferative) diabetic retinopathy detected. Urgent referral to an ophthalmologist or retina specialist is strongly recommended."
+}
+
+
+def load_model(model_path):
+    return tf.keras.models.load_model(model_path)
+
+
+def make_gradcam_heatmap(img_array, model, last_conv_layer_name="top_conv"):
+    base_model = model.layers[0]
+    gap = model.layers[1]
+    dense1 = model.layers[2]
+    dropout = model.layers[3]
+    dense2 = model.layers[4]
+
+    grad_model = tf.keras.models.Model(
+        inputs=base_model.input,
+        outputs=[base_model.get_layer(last_conv_layer_name).output, base_model.output]
+    )
+
+    with tf.GradientTape() as tape:
+        conv_outputs, base_output = grad_model(img_array)
+        x = gap(base_output)
+        x = dense1(x)
+        x = dropout(x, training=False)
+        predictions = dense2(x)
+        pred_index = tf.argmax(predictions[0])
+        class_channel = predictions[:, pred_index]
+
+    grads = tape.gradient(class_channel, conv_outputs)
+    pooled_grads = tf.reduce_mean(grads, axis=(0, 1, 2))
+
+    conv_outputs = conv_outputs[0]
+    heatmap = conv_outputs @ pooled_grads[..., tf.newaxis]
+    heatmap = tf.squeeze(heatmap)
+    heatmap = tf.maximum(heatmap, 0) / tf.math.reduce_max(heatmap)
+    return heatmap.numpy(), int(pred_index)
+
+
+def predict_with_gradcam(img_path, model):
+    img = Image.open(img_path).resize((256, 256)).convert('RGB')
+    img_array = np.array(img)
+    img_input = preprocess_input(img_array.copy())
+    img_input = np.expand_dims(img_input, axis=0)
+
+    heatmap, predicted_class = make_gradcam_heatmap(img_input, model)
+
+    heatmap_resized = cv2.resize(heatmap, (256, 256))
+    heatmap_resized = np.uint8(255 * heatmap_resized)
+    heatmap_colored = cv2.applyColorMap(heatmap_resized, cv2.COLORMAP_JET)
+    heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
+    superimposed_img = heatmap_colored * 0.4 + img_array * 0.6
+    superimposed_img = np.uint8(superimposed_img)
+
+    return {
+        "predicted_class": predicted_class,
+        "predicted_label": class_labels[predicted_class],
+        "recommendation": recommendations[predicted_class],
+        "overlay_image": superimposed_img
+    }

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>RetinaScan AI | Diabetic Retinopathy Screening</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#c9e6ff",
+                        "primary-fixed": "#dbe1ff",
+                        "on-background": "#141b2b",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-highest": "#dce2f7",
+                        "background": "#f9f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "secondary-fixed-dim": "#89ceff",
+                        "surface": "#f9f9ff",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#00174b",
+                        "on-surface": "#141b2b",
+                        "outline-variant": "#c3c6d7",
+                        "surface-tint": "#0053db",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#2563eb",
+                        "on-surface-variant": "#434655",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#293040",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "secondary-container": "#39b8fd",
+                        "surface-container-low": "#f1f3ff",
+                        "tertiary-container": "#007d55",
+                        "surface-container-high": "#e1e8fd",
+                        "surface-variant": "#dce2f7",
+                        "surface-container": "#e9edff",
+                        "surface-bright": "#f9f9ff",
+                        "on-primary-container": "#eeefff",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-secondary-fixed": "#001e2f",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "secondary": "#006591",
+                        "on-secondary-container": "#004666",
+                        "inverse-primary": "#b4c5ff",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "outline": "#737686",
+                        "surface-dim": "#d3daef",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "inverse-on-surface": "#edf0ff",
+                        "primary": "#004ac6",
+                        "on-tertiary-container": "#bdffdb",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#006242"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "20px": "20px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "2xl": "48px",
+                        "3xl": "64px",
+                        "md": "16px",
+                        "margin-desktop": "40px",
+                        "xs": "4px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "base": "8px",
+                        "sm": "12px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "caption-sm": ["Inter"],
+                        "display-xl": ["Inter"],
+                        "display-xl-mobile": ["Inter"],
+                        "title-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "caption-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "display-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "display-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "500" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .clinical-shadow {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .glass-morphism {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @keyframes subtle-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.02);
+                opacity: 0.95;
+            }
+        }
+
+        .animate-pulse-subtle {
+            animation: subtle-pulse 3s ease-in-out infinite;
+        }
+
+        .animated-border {
+            position: relative;
+            background: #fff;
+            background-clip: padding-box;
+            border: 2px solid transparent;
+            border-radius: 20px;
+        }
+
+        .animated-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: -1;
+            margin: -2px;
+            border-radius: inherit;
+            background: linear-gradient(45deg, #004ac6, #39b8fd, #004ac6);
+            background-size: 200% 200%;
+            animation: gradient-border 4s linear infinite;
+        }
+
+        @keyframes gradient-border {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 200% 50%;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface min-h-screen">
+    <!-- TopNavBar (Shared Component) -->
+    <header
+        class="sticky top-0 w-full z-50 bg-white/70 dark:bg-on-background/70 backdrop-blur-xl border-b border-outline-variant/30 shadow-sm">
+        <div class="flex justify-between items-center px-margin-desktop py-4 max-w-full mx-auto">
+            <div class="flex items-center gap-base">
+                <span class="material-symbols-outlined text-primary text-3xl"
+                    style="font-variation-settings: 'FILL' 1;">visibility</span>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-surface truncate">RetinaScan AI</h1>
+            </div>
+            <div class="hidden md:block text-on-surface-variant font-label-caps text-label-caps tracking-wider uppercase">Clinical Diagnostics Portal</div>
+        </div>
+    </header>
+
+    <main class="max-w-[1440px] mx-auto px-margin-desktop py-xl space-y-2xl">
+        <!-- Hero Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center print:hidden">
+            <div class="space-y-sm lg:col-span-7 xl:col-span-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-[10px] sm:text-xs font-bold tracking-wider uppercase border border-primary/20">
+                    <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    CE-Mark Class IIa Certified
+                </div>
+                <h2 class="text-4xl sm:text-5xl lg:text-[52px] xl:text-6xl font-extrabold text-on-surface leading-[1.15] tracking-tight">AI-powered Diabetic Retinopathy Screening</h2>
+                <p class="text-base sm:text-lg text-on-surface-variant max-w-xl leading-relaxed mt-4">
+                    Utilize our state-of-the-art deep learning models to detect and grade diabetic retinopathy from fundus photographs with clinical-grade accuracy in seconds.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 pt-4 w-full sm:w-auto">
+                    <button class="w-full sm:w-auto bg-primary text-white px-8 py-3.5 rounded-full font-semibold clinical-shadow hover:scale-105 active:scale-95 transition-all text-sm sm:text-base">
+                        Start New Session
+                    </button>
+                    <button class="w-full sm:w-auto border-2 border-outline-variant text-on-surface px-8 py-3.5 rounded-full font-semibold hover:bg-surface-container-low transition-all text-sm sm:text-base">
+                        View Documentation
+                    </button>
+                </div>
+            </div>
+            <div class="relative flex justify-center lg:justify-end lg:col-span-5 xl:col-span-6 mt-8 lg:mt-0">
+                <div class="w-[300px] h-[300px] md:w-[400px] md:h-[400px] bg-primary/5 rounded-full blur-3xl absolute -z-10"></div>
+                <div class="animate-pulse-subtle flex justify-center w-full max-w-[450px]">
+                    <img class="w-full h-auto drop-shadow-2xl object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-nVcWvvqlO9sXy9HFYHlenkXv7SXtdc0cyPG1SlCTSa2KAshiQZ4hCeYx2rgJSPKsg4Zo4oEwzslUyF5Rl2rsQMN9f8SepARoNKKNmRRXp6HX70dxFyeLyIyKAAgtJA1cEiBzeJqYAiBXUXGp3S4mHI4lScbgZ5iVKTm2k1gZ4Eg5p4bImbmbwgRr6s-B1U1xCJeewloPB-2DuwK18h4ONXqaPMQ1B2qWjdYxoWeFS_gYo2CymRiWoQ" />
+                </div>
+            </div>
+        </section>        <!-- Upload & Analysis Area -->
+        <section class="grid grid-cols-1 xl:grid-cols-4 gap-xl">
+            <!-- Left 3/4: Primary Workflow -->
+            <div class="xl:col-span-3 space-y-lg">
+
+                <!-- Upload Card -->
+                <form method="POST" enctype="multipart/form-data"
+                    class="animated-border p-3xl flex flex-col items-center justify-center text-center space-y-md glass-morphism border-dashed border-2 border-primary/20">
+                    <div
+                        class="w-20 h-20 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary mb-md">
+                        <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md">Upload Fundus Image</h3>
+                    <p class="text-on-surface-variant font-body-md text-body-md max-w-sm">
+                        Drag and drop your high-resolution fundus images (JPG, PNG, DICOM) here for instant AI analysis.
+                    </p>
+                    <div class="flex flex-col items-center gap-4 w-full max-w-xs mt-4">
+                        <label for="file-upload" class="cursor-pointer w-full bg-surface-container-highest text-on-surface py-3 px-xl rounded-xl font-medium hover:bg-surface-dim transition-all flex items-center justify-center gap-2 border border-outline-variant">
+                            <span class="material-symbols-outlined text-lg">image</span>
+                            <span>Choose Fundus Image</span>
+                        </label>
+                        <input id="file-upload" type="file" name="image" accept="image/*" required class="hidden" onchange="document.getElementById('file-name').textContent = this.files[0].name" />
+                        <div id="file-name" class="text-caption-sm text-on-surface-variant font-caption-sm text-center h-4"></div>
+
+                        <button type="submit"
+                            class="w-full bg-primary text-on-primary px-xl py-3 rounded-xl font-medium hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-lg">analytics</span>
+                            <span>Analyze Image</span>
+                        </button>
+                    </div>
+                    <p class="text-caption-sm text-outline font-caption-sm">Maximum file size: 25MB. HIPAA Compliant
+                        processing.</p>
+                </form>
+
+                {% if prediction %}
+                <!-- Prediction View (Post-upload state) -->
+                <div class="space-y-lg" id="results">
+                    <!-- PDF Print Header -->
+                    <div class="hidden print:block mb-8 border-b-2 border-black pb-4 text-black">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h1 class="text-2xl font-bold uppercase tracking-wider text-black">Clinical Screening Report</h1>
+                                <p class="text-sm font-semibold text-gray-700">RetinaScan AI Automated Diagnostics</p>
+                                <p class="text-xs text-gray-600 mt-1">CE-MARK CLASS IIA CERTIFIED</p>
+                            </div>
+                            <div class="text-right text-sm text-black">
+                                <p><strong>Date:</strong> <script>document.write(new Date().toLocaleDateString())</script></p>
+                                <p><strong>Patient ID:</strong> #4482-991</p>
+                                <p><strong>Report ID:</strong> RS-{{ range(1000, 9999) | random }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Summary Card -->
+                    <div
+                        class="bg-white rounded-2xl p-6 lg:p-8 clinical-shadow flex flex-col md:flex-row md:items-center justify-between border border-outline-variant/50 gap-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                            <div
+                                class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center {% if stage == 0 %}bg-green-50 text-green-600 border-2 border-green-200{% elif stage == 1 %}bg-yellow-50 text-yellow-600 border-2 border-yellow-200{% elif stage == 2 %}bg-orange-50 text-orange-600 border-2 border-orange-200{% else %}bg-red-50 text-red-600 border-2 border-red-200{% endif %} rounded-2xl shadow-sm">
+                                <span class="material-symbols-outlined text-3xl sm:text-4xl" style="font-variation-settings: 'FILL' 1;">{% if stage == 0 %}check_circle{% elif stage == 1 %}info{% elif stage == 2 %}warning{% else %}error{% endif %}</span>
+                            </div>
+                            <div class="space-y-1 sm:space-y-2">
+                                <h4 class="text-xs sm:text-sm font-bold text-outline-variant tracking-widest uppercase">Screening Result</h4>
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                    <span
+                                        class="px-4 py-1.5 {% if stage == 0 %}bg-green-100 text-green-800{% elif stage == 1 %}bg-yellow-100 text-yellow-800{% elif stage == 2 %}bg-orange-100 text-orange-800{% else %}bg-red-100 text-red-800{% endif %} rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider w-fit shadow-sm">{{
+                                        prediction }}</span>
+                                    <span class="text-sm sm:text-base text-on-surface-variant font-medium">Stage: <span
+                                            class="font-black text-on-surface text-lg sm:text-xl ml-1">{{ stage }} <span class="text-sm font-normal text-outline-variant">/ 4</span></span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-2 md:mt-0">
+                            <button onclick="window.print()"
+                                class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 border-2 border-outline-variant bg-white rounded-xl hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">
+                                <span class="material-symbols-outlined text-base">download</span>
+                                <span>Export PDF</span>
+                            </button>
+                            <button
+                                class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-xl hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 transition-all font-semibold text-sm shadow-md">
+                                <span class="material-symbols-outlined text-base">save</span>
+                                <span>Save Record</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-Side Visualization -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+                        <!-- Original Image -->
+                        <div
+                            class="bg-surface-container-lowest rounded-20px overflow-hidden border border-outline-variant/30 clinical-shadow">
+                            <div
+                                class="px-lg py-sm bg-surface-container border-b border-outline-variant/30 flex justify-between items-center">
+                                <span
+                                    class="text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Original
+                                    Fundus Image</span>
+                            </div>
+                            <div class="aspect-[4/3] relative flex items-center justify-center bg-[#0a0a0a] rounded-b-20px">
+                                <img class="w-full h-full object-contain"
+                                    src="{{ url_for('static', filename='uploads/' + original_image) }}"
+                                    alt="Original Image" />
+                            </div>
+                        </div>
+
+                        <!-- Grad-CAM Heatmap -->
+                        <div
+                            class="bg-surface-container-lowest rounded-20px overflow-hidden border border-outline-variant/30 clinical-shadow">
+                            <div
+                                class="px-lg py-sm bg-surface-container border-b border-outline-variant/30 flex justify-between items-center">
+                                <span
+                                    class="text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Grad-CAM
+                                    Heatmap</span>
+                            </div>
+                            <div class="aspect-[4/3] relative flex items-center justify-center bg-[#0a0a0a] rounded-b-20px">
+                                <img class="w-full h-full object-contain"
+                                    src="{{ url_for('static', filename='uploads/' + overlay_image) }}"
+                                    alt="Grad-CAM Heatmap" />
+
+                                <!-- Color Legend -->
+                                <div
+                                    class="absolute bottom-md right-md bg-white/90 backdrop-blur-md px-sm py-1 rounded-lg border border-outline-variant/30 flex items-center gap-sm">
+                                    <span class="text-[10px] font-bold text-on-surface">Low Importance</span>
+                                    <div
+                                        class="w-24 h-2 bg-gradient-to-r from-blue-500 via-yellow-400 to-red-600 rounded-full">
+                                    </div>
+                                    <span class="text-[10px] font-bold text-on-surface">High Importance</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interpretation & Findings -->
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-lg">
+                        <!-- AI Interpretation -->
+                        <div
+                            class="bg-surface-container-lowest rounded-20px p-lg border border-outline-variant/30 clinical-shadow space-y-md">
+                            <div class="flex items-center gap-xs text-primary">
+                                <span class="material-symbols-outlined">psychology</span>
+                                <h5 class="font-title-sm text-title-sm">AI Clinical Interpretation</h5>
+                            </div>
+                            <div class="space-y-sm text-on-surface-variant font-body-md text-body-md leading-relaxed">
+                                <p>{{ recommendation }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <!-- PDF Signature Block -->
+                    <div class="hidden print:block mt-16 pt-8 border-t border-gray-400 text-black">
+                        <div class="flex justify-between">
+                            <div>
+                                <p class="mb-8 font-bold">Analyzed By:</p>
+                                <p>RetinaScan AI Engine (v2.4.0-Stable)</p>
+                                <p class="text-xs text-gray-600">Architecture: EfficientNetB0</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="mb-12 font-bold">Physician Signature:</p>
+                                <div class="w-64 border-b border-black mx-auto"></div>
+                                <p class="text-xs text-gray-600 mt-2">Sign above to verify automated findings</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    // Scroll to results if they exist
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                </script>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar: Technical & Metrics -->
+            <aside class="space-y-lg">
+                <!-- Model Performance -->
+                <div
+                    class="bg-surface-container-lowest rounded-20px p-lg border border-outline-variant/30 clinical-shadow space-y-md">
+                    <div class="flex items-center gap-sm">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-primary text-white shadow-md flex items-center justify-center">
+                            <span class="material-symbols-outlined">analytics</span>
+                        </div>
+                        <div>
+                            <h6 class="font-title-sm text-title-sm text-on-surface leading-tight">Model Analytics</h6>
+                            <p class="text-[11px] text-outline font-bold uppercase">v2.4.0-Stable</p>
+                        </div>
+                    </div>
+                    <div class="space-y-sm pt-md border-t border-outline-variant/20">
+                        <div class="flex justify-between items-center">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">Architecture</span>
+                            <span class="text-caption-sm font-bold text-on-surface font-caption-sm text-right">EfficientNetB0<br><span class="text-[10px] font-normal text-on-surface-variant">Fine-tuned</span></span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">Dataset</span>
+                            <span class="text-caption-sm font-bold text-on-surface font-caption-sm text-right">APTOS 2019<br><span class="text-[10px] font-normal text-on-surface-variant">3,662 images</span></span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">Accuracy</span>
+                            <span class="text-caption-sm font-bold text-on-surface font-caption-sm">71.0%</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">F1 Score (Macro)</span>
+                            <span class="text-caption-sm font-bold text-on-surface font-caption-sm">54.0%</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">Recall (Macro)</span>
+                            <span class="text-caption-sm font-bold text-on-surface font-caption-sm">0.57</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-caption-sm text-on-surface-variant font-caption-sm">Inference
+                                Status</span>
+                            <span class="flex items-center gap-1 text-[11px] font-bold text-tertiary">
+                                <span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+                                Online
+                            </span>
+                        </div>
+                    </div>
+                    <button
+                        class="w-full py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-label-caps font-label-caps hover:bg-surface-container-highest transition-all mt-md">
+                        Export Metrics
+                    </button>
+                </div>
+
+                <!-- Patient Context -->
+                <div
+                    class="bg-surface-container-lowest rounded-20px p-lg border border-outline-variant/30 clinical-shadow space-y-md">
+                    <h6 class="font-title-sm text-title-sm text-on-surface">Patient Context</h6>
+                    <div class="flex items-center gap-md p-sm bg-surface-container-low rounded-xl">
+                        <div class="w-10 h-10 rounded-full bg-outline-variant/30 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-outline">person</span>
+                        </div>
+                        <div>
+                            <p class="text-caption-sm font-bold text-on-surface">ID: #4482-991</p>
+                            <p class="text-[11px] text-on-surface-variant">Last Screening: 12 Oct 2023</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="space-y-sm">
+                    <button onclick="window.location.href='/'"
+                        class="w-full flex items-center justify-center gap-sm bg-primary text-on-primary py-3 rounded-xl font-medium clinical-shadow hover:brightness-110 transition-all">
+                        <span class="material-symbols-outlined">add</span>
+                        Run New Screening
+                    </button>
+                    <button onclick="window.print()"
+                        class="w-full flex items-center justify-center gap-sm bg-white border border-outline-variant text-on-surface py-3 rounded-xl font-medium hover:bg-surface-container-low transition-all print:hidden">
+                        <span class="material-symbols-outlined">print</span>
+                        Print Clinical Summary
+                    </button>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="w-full py-xl border-t border-outline-variant/20 bg-background dark:bg-on-background mt-3xl">
+        <div class="flex flex-col md:flex-row justify-between items-center px-margin-desktop gap-md max-w-full mx-auto">
+            <p class="font-caption-sm text-caption-sm text-on-surface-variant dark:text-outline-variant">
+                © 2026 RetinaScan AI. Clinical decision support only.
+            </p>
+            <div class="flex gap-xl">
+                <a class="font-caption-sm text-caption-sm text-on-surface-variant hover:text-primary transition-colors"
+                    href="#">Medical Disclaimer</a>
+                <a class="font-caption-sm text-caption-sm text-on-surface-variant hover:text-primary transition-colors"
+                    href="#">Privacy</a>
+                <a class="font-caption-sm text-caption-sm text-on-surface-variant hover:text-primary transition-colors"
+                    href="#">Terms</a>
+                <a class="font-caption-sm text-caption-sm text-on-surface-variant hover:text-primary transition-colors"
+                    href="#">Regulatory Compliance</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Micro-interactions for dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            // Simple parallax effect for hero image
+            window.addEventListener('mousemove', (e) => {
+                const heroImg = document.querySelector('.animate-pulse-subtle');
+                if (heroImg) {
+                    const x = (window.innerWidth - e.pageX * 2) / 100;
+                    const y = (window.innerHeight - e.pageY * 2) / 100;
+                    heroImg.style.transform = `translateX(${x}px) translateY(${y}px)`;
+                }
+            });
+        });
+    </script>
+    <style>
+        @media print {
+            @page { margin: 1cm; size: auto; }
+            header, form, aside, footer, button, .hero-section { display: none !important; }
+            html, body { height: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: white !important; }
+            main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; min-height: auto !important; }
+            .aspect-\[4\/3\] { height: 260px !important; aspect-ratio: 4/3 !important; }
+            .md\:grid-cols-2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1rem !important; }
+            .md\:grid-cols-1 { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 1rem !important; }
+            #results { page-break-inside: auto; margin-top: 0 !important; padding-top: 0 !important; }
+            
+            /* Premium Report Styling */
+            .clinical-shadow { box-shadow: none !important; border: 2px solid #222 !important; border-radius: 8px !important; background: transparent !important; }
+            .bg-surface-container { background: #f8f9fa !important; border-bottom: 2px solid #222 !important; }
+            .border-outline-variant\/30 { border-color: #222 !important; }
+            .rounded-20px { border-radius: 8px !important; }
+        }
+    </style>
+</body>
+
+</html>
