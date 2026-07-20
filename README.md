@@ -1,6 +1,6 @@
 # Retinal Screening — AI-Assisted Diabetic Retinopathy Detection
 
-An educational web app that grades diabetic retinopathy (DR) severity from a single retina (fundus) photograph using a fine-tuned CNN, and explains its reasoning with a Grad-CAM heatmap overlay.
+An educational web app that grades diabetic retinopathy (DR) severity from a single retina (fundus) photograph using a fine-tuned CNN, and explains its reasoning with a Grad-CAM heatmap overlay..
 
 **Live demo:** [retina-cnn-analysis-aqbch4bafbb2f9dd.eastus-01.azurewebsites.net](https://retina-cnn-analysis-aqbch4bafbb2f9dd.eastus-01.azurewebsites.net)
 
