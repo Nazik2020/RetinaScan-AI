@@ -1,3 +1,6 @@
+import io
+import json
+import zipfile
 import numpy as np
 import cv2
 from PIL import Image
@@ -21,23 +24,32 @@ recommendations = {
 }
 
 
-from keras.utils import register_keras_serializable
-
-@register_keras_serializable(package="Custom")
-class SafeDense(tf.keras.layers.Dense):
-    def __init__(self, *args, **kwargs):
-        # Strip out the quantization parameter that causes the Keras 3 crash
-        kwargs.pop('quantization_config', None)
-        super().__init__(*args, **kwargs)
-
 def load_model(model_path):
-    # Map the standard 'Dense' identifier to our safe version
-    return tf.keras.models.load_model(
-        model_path, 
-        custom_objects={
-            'Dense': SafeDense
-        }
-    )
+    # 1. Open the .keras zip archive in memory
+    with zipfile.ZipFile(model_path, 'r') as z:
+        config_bytes = z.read('config.json')
+        
+    # 2. Parse the configuration JSON text
+    config_text = config_bytes.decode('utf-8')
+    
+    # 3. Direct text replacement to drop the incompatible keys
+    # This strips out 'quantization_config': null completely
+    config_text = config_text.replace('"quantization_config": null,', '')
+    config_text = config_text.replace('"quantization_config": null', '')
+    
+    # 4. Re-package the patched configuration into an in-memory zip tracking object
+    new_model_io = io.BytesIO()
+    with zipfile.ZipFile(model_path, 'r') as old_zip:
+        with zipfile.ZipFile(new_model_io, 'w', zipfile.ZIP_DEFLATED) as new_zip:
+            for item in old_zip.infolist():
+                if item.filename == 'config.json':
+                    new_zip.writestr('config.json', config_text.encode('utf-8'))
+                else:
+                    new_zip.writestr(item, old_zip.read(item.filename))
+                    
+    # 5. Reset pointer and load the perfectly cleaned model structure
+    new_model_io.seek(0)
+    return tf.keras.models.load_model(new_model_io)
 
 
 def make_gradcam_heatmap(img_array, model, last_conv_layer_name="top_conv"):
