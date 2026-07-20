@@ -21,8 +21,23 @@ recommendations = {
 }
 
 
+from keras.utils import register_keras_serializable
+
+@register_keras_serializable(package="Custom")
+class SafeDense(tf.keras.layers.Dense):
+    def __init__(self, *args, **kwargs):
+        # Strip out the quantization parameter that causes the Keras 3 crash
+        kwargs.pop('quantization_config', None)
+        super().__init__(*args, **kwargs)
+
 def load_model(model_path):
-    return tf.keras.models.load_model(model_path)
+    # Map the standard 'Dense' identifier to our safe version
+    return tf.keras.models.load_model(
+        model_path, 
+        custom_objects={
+            'Dense': SafeDense
+        }
+    )
 
 
 def make_gradcam_heatmap(img_array, model, last_conv_layer_name="top_conv"):
