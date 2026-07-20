@@ -1,6 +1,8 @@
 import io
 import json
 import zipfile
+import tempfile
+import os
 import numpy as np
 import cv2
 from PIL import Image
@@ -31,25 +33,42 @@ def load_model(model_path):
         
     # 2. Parse the configuration JSON text
     config_text = config_bytes.decode('utf-8')
+    config_data = json.loads(config_text)
     
-    # 3. Direct text replacement to drop the incompatible keys
-    # This strips out 'quantization_config': null completely
-    config_text = config_text.replace('"quantization_config": null,', '')
-    config_text = config_text.replace('"quantization_config": null', '')
+    # 3. Safely remove the incompatible keys by parsing the JSON tree
+    def remove_quantization_config(d):
+        if isinstance(d, dict):
+            d.pop('quantization_config', None)
+            for k, v in d.items():
+                remove_quantization_config(v)
+        elif isinstance(d, list):
+            for item in d:
+                remove_quantization_config(item)
+                
+    remove_quantization_config(config_data)
+    config_text = json.dumps(config_data)
     
-    # 4. Re-package the patched configuration into an in-memory zip tracking object
-    new_model_io = io.BytesIO()
-    with zipfile.ZipFile(model_path, 'r') as old_zip:
-        with zipfile.ZipFile(new_model_io, 'w', zipfile.ZIP_DEFLATED) as new_zip:
-            for item in old_zip.infolist():
-                if item.filename == 'config.json':
-                    new_zip.writestr('config.json', config_text.encode('utf-8'))
-                else:
-                    new_zip.writestr(item, old_zip.read(item.filename))
-                    
-    # 5. Reset pointer and load the perfectly cleaned model structure
-    new_model_io.seek(0)
-    return tf.keras.models.load_model(new_model_io)
+    # 4. Write the patched configuration into a temporary zip file
+    fd, temp_path = tempfile.mkstemp(suffix='.keras')
+    os.close(fd)
+    
+    try:
+        with zipfile.ZipFile(model_path, 'r') as old_zip:
+            with zipfile.ZipFile(temp_path, 'w', zipfile.ZIP_DEFLATED) as new_zip:
+                for item in old_zip.infolist():
+                    if item.filename == 'config.json':
+                        new_zip.writestr('config.json', config_text.encode('utf-8'))
+                    else:
+                        new_zip.writestr(item, old_zip.read(item.filename))
+                        
+        # 5. Load the perfectly cleaned model structure from the temporary file
+        model = tf.keras.models.load_model(temp_path)
+    finally:
+        # Clean up the temporary file
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+            
+    return model
 
 
 def make_gradcam_heatmap(img_array, model, last_conv_layer_name="top_conv"):
